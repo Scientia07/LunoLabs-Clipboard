@@ -1,0 +1,60 @@
+[package]
+name = "cheatsheet_backend"
+version = "1.0.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.1", features = [] }
+
+[dependencies]
+# Tauri
+tauri = { version = "2.1", features = ["tray-icon", "devtools"] }
+tauri-plugin-shell = "2.1"
+tauri-plugin-clipboard-manager = "2.1"
+tauri-plugin-global-shortcut = "2.1"
+tauri-plugin-fs = "2.1"
+
+# Workspace dependencies
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+sqlx = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+
+# Web framework
+axum = "0.8"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+# Windows specific
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_DataExchange",
+    "Win32_UI_Shell",
+    "Win32_System_Registry"
+] }
+winreg = "0.52"
+
+# Search
+tantivy = "0.22"
+
+# HTTP Client
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+
+# LLM
+async-openai = "0.27"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "cheatsheet_backend"
+path = "src/main.rs"

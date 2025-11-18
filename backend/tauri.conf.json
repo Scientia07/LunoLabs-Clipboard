@@ -1,0 +1,83 @@
+{
+  "productName": "Cheatsheet Manager",
+  "version": "1.0.0",
+  "identifier": "com.cheatsheet.manager",
+  "build": {
+    "beforeDevCommand": "cd ../frontend && npm run dev",
+    "beforeBuildCommand": "cd ../frontend && npm run build",
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../frontend/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Cheatsheet Manager",
+        "label": "main",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "visible": false,
+        "decorations": true,
+        "alwaysOnTop": false,
+        "skipTaskbar": false,
+        "fileDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": ["'self'"],
+        "connect-src": ["'self'", "http://localhost:3001", "https://api.github.com"],
+        "script-src": ["'self'", "'unsafe-inline'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "img-src": ["'self'", "data:", "https:"]
+      }
+    },
+    "systemTray": {
+      "iconPath": "icons/icon.ico",
+      "iconAsTemplate": false,
+      "menuOnLeftClick": false,
+      "title": "Cheatsheet Manager",
+      "tooltip": "Click to show/hide"
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "",
+      "wix": {
+        "language": "en-US",
+        "shortcutFolderName": "Cheatsheet Manager",
+        "shortcutName": "Cheatsheet Manager"
+      },
+      "nsis": {
+        "installMode": "perUser",
+        "languages": ["English"],
+        "displayLanguageSelector": false,
+        "compression": "lzma",
+        "startMenuFolder": "Cheatsheet Manager",
+        "shortcutName": "Cheatsheet Manager"
+      }
+    },
+    "resources": [],
+    "copyright": "© 2024 Cheatsheet Manager",
+    "category": "DeveloperTool",
+    "shortDescription": "Windows Context Menu Cheatsheet Manager",
+    "longDescription": "A powerful cheatsheet manager with Windows context menu integration, AI-powered generation, and community sharing features.",
+    "publisher": "Cheatsheet Manager Team"
+  }
+}

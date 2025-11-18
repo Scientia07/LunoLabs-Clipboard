@@ -1,0 +1,36 @@
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# Build artifacts
+test_simple
+*.exe
+*.dll
+*.so
+*.dylib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local configuration
+.cargo/
+.env
+.env.local
+
+# Node (if using for frontend)
+node_modules/
+dist/
+build/
+
+# Logs
+*.log

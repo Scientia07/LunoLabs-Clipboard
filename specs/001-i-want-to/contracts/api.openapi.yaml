@@ -1,0 +1,869 @@
+openapi: 3.0.3
+info:
+  title: Cheatsheet Manager API
+  description: API for Windows Context Menu Cheatsheet Manager
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@cheatsheet.app
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+  - url: https://api.cheatsheet.app/v1
+    description: Production server
+
+paths:
+  # Cheatsheet Management
+  /cheatsheets:
+    get:
+      summary: List all cheatsheets
+      operationId: listCheatsheets
+      tags:
+        - Cheatsheets
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by category
+        - name: application
+          in: query
+          schema:
+            type: string
+          description: Filter by application
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search query
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheatsheetList'
+
+    post:
+      summary: Create a new cheatsheet
+      operationId: createCheatsheet
+      tags:
+        - Cheatsheets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheatsheetCreate'
+      responses:
+        '201':
+          description: Cheatsheet created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cheatsheet'
+
+  /cheatsheets/{id}:
+    get:
+      summary: Get a specific cheatsheet
+      operationId: getCheatsheet
+      tags:
+        - Cheatsheets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cheatsheet'
+        '404':
+          description: Cheatsheet not found
+
+    put:
+      summary: Update a cheatsheet
+      operationId: updateCheatsheet
+      tags:
+        - Cheatsheets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheatsheetUpdate'
+      responses:
+        '200':
+          description: Cheatsheet updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cheatsheet'
+
+    delete:
+      summary: Delete a cheatsheet
+      operationId: deleteCheatsheet
+      tags:
+        - Cheatsheets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Cheatsheet deleted
+
+  # Command Management
+  /cheatsheets/{cheatsheetId}/commands:
+    get:
+      summary: List commands in a cheatsheet
+      operationId: listCommands
+      tags:
+        - Commands
+      parameters:
+        - name: cheatsheetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandList'
+
+    post:
+      summary: Add a command to a cheatsheet
+      operationId: addCommand
+      tags:
+        - Commands
+      parameters:
+        - name: cheatsheetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandCreate'
+      responses:
+        '201':
+          description: Command created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Command'
+
+  /commands/{id}/copy:
+    post:
+      summary: Copy a command to clipboard
+      operationId: copyCommand
+      tags:
+        - Commands
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                context:
+                  type: string
+                  description: Application context when copying
+      responses:
+        '200':
+          description: Command copied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  command:
+                    type: string
+
+  # Search
+  /search:
+    post:
+      summary: Search across all cheatsheets and commands
+      operationId: search
+      tags:
+        - Search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - query
+              properties:
+                query:
+                  type: string
+                  minLength: 1
+                context:
+                  type: string
+                  description: Current application context
+                filters:
+                  type: object
+                  properties:
+                    categories:
+                      type: array
+                      items:
+                        type: string
+                    applications:
+                      type: array
+                      items:
+                        type: string
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+
+  # User Preferences
+  /preferences:
+    get:
+      summary: Get user preferences
+      operationId: getPreferences
+      tags:
+        - Preferences
+      responses:
+        '200':
+          description: User preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+
+    put:
+      summary: Update user preferences
+      operationId: updatePreferences
+      tags:
+        - Preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPreferences'
+      responses:
+        '200':
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+
+  # Usage Analytics
+  /usage:
+    post:
+      summary: Track command usage
+      operationId: trackUsage
+      tags:
+        - Analytics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - commandId
+                - source
+              properties:
+                commandId:
+                  type: string
+                  format: uuid
+                source:
+                  type: string
+                  enum: [context_menu, sidebar, search, keyboard, favorite]
+                applicationContext:
+                  type: string
+                searchQuery:
+                  type: string
+      responses:
+        '201':
+          description: Usage tracked
+
+    get:
+      summary: Get usage statistics
+      operationId: getUsageStats
+      tags:
+        - Analytics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: week
+      responses:
+        '200':
+          description: Usage statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageStats'
+
+  # GitHub Integration
+  /github/import:
+    post:
+      summary: Import cheatsheet from GitHub
+      operationId: importFromGitHub
+      tags:
+        - GitHub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://github.com/user/repo/file.json
+      responses:
+        '201':
+          description: Cheatsheet imported
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cheatsheet'
+
+  # LLM Generation
+  /generate:
+    post:
+      summary: Generate cheatsheet using LLM
+      operationId: generateCheatsheet
+      tags:
+        - AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - application
+                - provider
+              properties:
+                application:
+                  type: string
+                  description: Application to generate cheatsheet for
+                provider:
+                  type: string
+                  enum: [openai, anthropic, local]
+                apiKey:
+                  type: string
+                  description: API key for the provider (if not stored)
+                customInstructions:
+                  type: string
+                  description: Additional instructions for generation
+      responses:
+        '201':
+          description: Cheatsheet generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cheatsheet'
+
+  # Community Features
+  /cheatsheets/{id}/rate:
+    post:
+      summary: Rate a cheatsheet
+      operationId: rateCheatsheet
+      tags:
+        - Community
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - rating
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                review:
+                  type: string
+                  maxLength: 1000
+      responses:
+        '201':
+          description: Rating submitted
+
+  /cheatsheets/{id}/fork:
+    post:
+      summary: Fork a cheatsheet
+      operationId: forkCheatsheet
+      tags:
+        - Community
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: New name for the fork
+      responses:
+        '201':
+          description: Cheatsheet forked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cheatsheet'
+
+components:
+  schemas:
+    Cheatsheet:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - category
+        - author
+        - source
+        - schemaVersion
+        - isPublic
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          minLength: 10
+          maxLength: 500
+        category:
+          type: string
+        application:
+          type: string
+        author:
+          type: string
+        source:
+          type: string
+          enum: [system, github, community, custom, llm]
+        schemaVersion:
+          type: string
+          pattern: '^\d+\.\d+\.\d+$'
+        icon:
+          type: string
+        isPublic:
+          type: boolean
+        downloadCount:
+          type: integer
+        forkCount:
+          type: integer
+        parentId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties: true
+        commands:
+          type: array
+          items:
+            $ref: '#/components/schemas/Command'
+
+    CheatsheetCreate:
+      type: object
+      required:
+        - name
+        - description
+        - category
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          minLength: 10
+          maxLength: 500
+        category:
+          type: string
+        application:
+          type: string
+        icon:
+          type: string
+        isPublic:
+          type: boolean
+          default: false
+        commands:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommandCreate'
+
+    CheatsheetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        application:
+          type: string
+        icon:
+          type: string
+        isPublic:
+          type: boolean
+
+    CheatsheetList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cheatsheet'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    Command:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - command
+      properties:
+        id:
+          type: string
+          format: uuid
+        cheatsheetId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        description:
+          type: string
+          minLength: 5
+          maxLength: 200
+        command:
+          type: string
+          minLength: 1
+        keyboardShortcut:
+          type: array
+          items:
+            type: string
+        context:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 2
+            maxLength: 20
+        usageCount:
+          type: integer
+        order:
+          type: integer
+        isFavorite:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CommandCreate:
+      type: object
+      required:
+        - name
+        - description
+        - command
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        command:
+          type: string
+        keyboardShortcut:
+          type: array
+          items:
+            type: string
+        context:
+          type: array
+          items:
+            type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        order:
+          type: integer
+
+    CommandList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Command'
+
+    SearchResults:
+      type: object
+      properties:
+        commands:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Command'
+              - type: object
+                properties:
+                  score:
+                    type: number
+                    format: float
+                  cheatsheetName:
+                    type: string
+        cheatsheets:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Cheatsheet'
+              - type: object
+                properties:
+                  score:
+                    type: number
+                    format: float
+        totalResults:
+          type: integer
+        queryTime:
+          type: number
+          format: float
+
+    UserPreferences:
+      type: object
+      properties:
+        theme:
+          type: string
+          enum: [light, dark, system]
+        sidebarPosition:
+          type: string
+          enum: [left, right, floating]
+        sidebarWidth:
+          type: integer
+          minimum: 200
+          maximum: 600
+        keyboardShortcuts:
+          type: object
+          properties:
+            openSidebar:
+              type: string
+            globalSearch:
+              type: string
+            quickCopyLast:
+              type: string
+            toggleFavorites:
+              type: string
+        favoriteCheatsheets:
+          type: array
+          items:
+            type: string
+            format: uuid
+        recentCheatsheets:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            format: uuid
+        searchHistory:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+        autoDetectApp:
+          type: boolean
+        showTooltips:
+          type: boolean
+        copyNotification:
+          type: boolean
+        startupWithWindows:
+          type: boolean
+        llmProvider:
+          type: string
+          enum: [openai, anthropic, local]
+        language:
+          type: string
+          pattern: '^[a-z]{2}(-[A-Z]{2})?$'
+
+    UsageStats:
+      type: object
+      properties:
+        period:
+          type: string
+        totalUsage:
+          type: integer
+        topCommands:
+          type: array
+          items:
+            type: object
+            properties:
+              commandId:
+                type: string
+                format: uuid
+              name:
+                type: string
+              count:
+                type: integer
+        topCheatsheets:
+          type: array
+          items:
+            type: object
+            properties:
+              cheatsheetId:
+                type: string
+                format: uuid
+              name:
+                type: string
+              count:
+                type: integer
+        usageBySource:
+          type: object
+          properties:
+            contextMenu:
+              type: integer
+            sidebar:
+              type: integer
+            search:
+              type: integer
+            keyboard:
+              type: integer
+            favorite:
+              type: integer
+        usageByHour:
+          type: array
+          items:
+            type: object
+            properties:
+              hour:
+                type: integer
+              count:
+                type: integer
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
